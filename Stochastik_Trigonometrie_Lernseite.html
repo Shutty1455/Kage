@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stochastik &amp; Trigonometrie in 60 Minuten</title>
+<style>
+  :root{
+    --bg:#faf8f4; --card:#ffffff; --ink:#1f2328; --muted:#5d6670; --line:#e6e1d8;
+    --accent:#d9591b; --accent-soft:#fbe9df;
+    --blue:#1683b8; --green:#4c9a2a; --orange:#d9591b; --red:#c0392b;
+    --ok:#2f8f46; --ok-soft:#e3f4e7; --bad:#c0392b; --bad-soft:#fbe4e1;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header.hero{background:linear-gradient(135deg,#2b2f36,#3d4450);color:#fff;padding:48px 20px 40px}
+  .wrap{max-width:900px;margin:0 auto;padding:0 20px}
+  .hero h1{margin:0 0 8px;font-size:2.1rem;line-height:1.2}
+  .hero p{margin:0;color:#d5d9df;max-width:620px}
+  nav.top{position:sticky;top:0;z-index:10;background:rgba(250,248,244,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav.top .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+  nav.top a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.92rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff}
+  nav.top a:hover{border-color:var(--accent);color:var(--accent)}
+  h2{font-size:1.6rem;margin:56px 0 6px}
+  h2 .tag{font-size:.8rem;vertical-align:middle;background:var(--accent-soft);color:var(--accent);padding:3px 10px;border-radius:999px;margin-left:8px;font-weight:600}
+  h3{color:var(--accent);margin:0 0 10px;font-size:1.25rem}
+  .lead{color:var(--muted);margin-top:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:18px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  @media (max-width:720px){.grid2{grid-template-columns:1fr}.hero h1{font-size:1.6rem}}
+  .rule{background:#f6f3ee;border-left:4px solid var(--accent);padding:12px 16px;border-radius:8px;margin:12px 0}
+  .tip{background:#eef6fb;border-left:4px solid var(--blue);padding:12px 16px;border-radius:8px;margin:12px 0;font-size:.95rem}
+  .warn{background:#fff6e5;border-left:4px solid #e0a100;padding:12px 16px;border-radius:8px;margin:12px 0;font-size:.95rem}
+  .ex{font-size:.96rem}
+  .ex .label{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;font-size:.88em;line-height:1.15}
+  .frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+  .frac>span:last-child{padding:0 3px}
+  .math{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:1.08em}
+  .big{font-size:1.25em}
+  table.vft{border-collapse:collapse;width:100%;font-size:.95rem;text-align:center}
+  table.vft th,table.vft td{border:1px solid #c9dbe6;padding:7px 6px}
+  table.vft th{background:#e8f2f8}
+  table.vft td small{display:block;color:var(--blue);font-weight:600}
+  table.vft td.hl{background:#fff2cc;outline:2px solid #e0a100}
+  .c-blue{color:var(--blue)} .c-green{color:var(--green)} .c-orange{color:var(--orange)}
+  .done-row{display:flex;justify-content:flex-end;margin-top:8px}
+  .done-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:.88rem;cursor:pointer;color:var(--muted)}
+  .done-btn.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}
+  .plan{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+  .plan div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:10px 12px;font-size:.88rem}
+  .plan b{display:block;font-size:1.1rem;color:#ffb48a}
+  @media (max-width:720px){.plan{grid-template-columns:1fr 1fr}}
+  .progress{height:8px;background:rgba(255,255,255,.15);border-radius:99px;margin-top:20px;overflow:hidden}
+  .progress>div{height:100%;width:0;background:#ffb48a;transition:width .3s}
+  .progress-label{font-size:.82rem;color:#d5d9df;margin-top:6px}
+  /* Interaktives Dreieck */
+  .slider-row{display:flex;align-items:center;gap:12px;margin:10px 0 4px}
+  .slider-row input{flex:1;accent-color:var(--accent)}
+  .vals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .vals div{background:#f6f3ee;border-radius:10px;padding:8px;text-align:center;font-size:.9rem}
+  .vals b{display:block;font-size:1.15rem}
+  /* Rechner */
+  .calc{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+  .calc label{font-size:.85rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  .calc input,.calc select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;width:120px;background:#fff}
+  .calc .out{background:var(--accent-soft);padding:9px 14px;border-radius:8px;font-weight:600;min-width:160px}
+  /* Quiz */
+  .quiz-filter{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+  .quiz-filter button,.btn{font:inherit;font-size:.92rem;border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:999px;cursor:pointer}
+  .quiz-filter button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn:disabled{opacity:.45;cursor:default}
+  .q-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:8px}
+  .q-text{font-size:1.1rem;font-weight:600;margin-bottom:14px}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{text-align:left;font:inherit;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;transition:border-color .15s}
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt.right{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .opt:disabled{cursor:default}
+  .expl{margin-top:14px;padding:12px 16px;border-radius:10px;font-size:.95rem;display:none}
+  .expl.show{display:block}
+  .expl.ok{background:var(--ok-soft)} .expl.no{background:var(--bad-soft)}
+  .q-nav{display:flex;justify-content:space-between;margin-top:18px;gap:10px}
+  .result{text-align:center;padding:10px 0}
+  .result .score{font-size:3rem;font-weight:800;color:var(--accent);line-height:1}
+  .review li{margin-bottom:6px}
+  footer{color:var(--muted);font-size:.85rem;text-align:center;padding:40px 20px 60px}
+  svg text{font-family:system-ui,sans-serif}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Stochastik &amp; Trigonometrie<br>in 60 Minuten</h1>
+    <p>Alles aus deiner Zusammenfassung, kurz erklärt, mit Beispielen zum Ausprobieren und einem Quiz am Ende. Hake jeden Abschnitt ab, wenn du ihn verstanden hast.</p>
+    <div class="plan">
+      <div><b>0–25 min</b>Stochastik: Pfadregeln, Vierfeldertafel, bedingte W., Erwartungswert</div>
+      <div><b>25–40 min</b>Trigonometrie: Sinus, Kosinus, Tangens</div>
+      <div><b>40–55 min</b>Quiz: 18 Fragen mit Erklärungen</div>
+      <div><b>55–60 min</b>Falsche Antworten nochmal anschauen</div>
+    </div>
+    <div class="progress"><div id="progBar"></div></div>
+    <div class="progress-label" id="progLabel">0 von 6 Abschnitten verstanden</div>
+  </div>
+</header>
+
+<nav class="top"><div class="wrap">
+  <a href="#pfad">Pfadregeln</a>
+  <a href="#vft">Vierfeldertafel</a>
+  <a href="#bed">Bedingte W.</a>
+  <a href="#ew">Erwartungswert</a>
+  <a href="#trig">Sin · Cos · Tan</a>
+  <a href="#rechnen">Trig-Rechner</a>
+  <a href="#quiz"><b>Quiz</b></a>
+</div></nav>
+
+<main class="wrap">
+
+<!-- ============ STOCHASTIK ============ -->
+<h2>Teil 1: Stochastik <span class="tag">≈ 25 min</span></h2>
+<p class="lead">Stochastik ist die Mathematik des Zufalls. Du brauchst vier Werkzeuge.</p>
+
+<!-- Pfadregeln -->
+<section class="card" id="pfad">
+  <h3>1. Pfadregeln (Baumdiagramm)</h3>
+  <div class="grid2">
+    <div>
+      <p>Ein Zufallsversuch mit mehreren Stufen wird als <b>Baumdiagramm</b> gezeichnet. An jeden Ast schreibst du die Wahrscheinlichkeit dafür.</p>
+      <div class="rule"><b>1. Pfadregel (Produktregel):</b> Entlang <i>eines</i> Pfades wird <b>multipliziert</b>.</div>
+      <div class="rule"><b>2. Pfadregel (Summenregel):</b> Gehören <i>mehrere</i> Pfade zum Ereignis, werden ihre Wahrscheinlichkeiten <b>addiert</b>.</div>
+      <div class="tip"><b>Eselsbrücke:</b> „<b>entlang</b> → mal“, „<b>nebeneinander</b> → plus“. Außerdem: Alle Äste, die von einem Punkt ausgehen, ergeben zusammen 1.</div>
+    </div>
+    <div class="ex">
+      <div class="label">Beispiel: Glücksrad (⅓ rot, ⅔ gelb) zweimal drehen</div>
+      <svg viewBox="0 0 330 220" width="100%" role="img" aria-label="Baumdiagramm">
+        <g stroke="#555" stroke-width="1.5" fill="none">
+          <line x1="20" y1="110" x2="120" y2="55"/><line x1="20" y1="110" x2="120" y2="165"/>
+          <line x1="135" y1="55" x2="225" y2="25"/><line x1="135" y1="55" x2="225" y2="85"/>
+          <line x1="135" y1="165" x2="225" y2="135"/><line x1="135" y1="165" x2="225" y2="195"/>
+        </g>
+        <g font-size="14" fill="#1f2328">
+          <circle cx="20" cy="110" r="4" fill="#555"/>
+          <text x="122" y="60" fill="#c0392b" font-weight="700">r</text>
+          <text x="122" y="170" fill="#c78a00" font-weight="700">g</text>
+          <text x="229" y="30" fill="#c0392b" font-weight="700">r</text>
+          <text x="229" y="90" fill="#c78a00" font-weight="700">g</text>
+          <text x="229" y="140" fill="#c0392b" font-weight="700">r</text>
+          <text x="229" y="200" fill="#c78a00" font-weight="700">g</text>
+          <text x="55" y="72" font-size="12">1/3</text><text x="55" y="158" font-size="12">2/3</text>
+          <text x="165" y="32" font-size="12">1/3</text><text x="165" y="82" font-size="12">2/3</text>
+          <text x="165" y="142" font-size="12">1/3</text><text x="165" y="192" font-size="12">2/3</text>
+          <text x="248" y="30" font-size="12">P(rr) = 1/9</text>
+          <text x="248" y="90" font-size="12">P(rg) = 2/9</text>
+          <text x="248" y="140" font-size="12">P(gr) = 2/9</text>
+          <text x="248" y="200" font-size="12">P(gg) = 4/9</text>
+        </g>
+      </svg>
+      <p class="math">P(rr) = <span class="frac"><span>1</span><span>3</span></span>·<span class="frac"><span>1</span><span>3</span></span> = <span class="frac"><span>1</span><span>9</span></span> &nbsp;(1. Regel)</p>
+      <p class="math">P(„gleiche Farbe“) = P(rr) + P(gg) = <span class="frac"><span>1</span><span>9</span></span> + <span class="frac"><span>4</span><span>9</span></span> = <span class="frac"><span>5</span><span>9</span></span> &nbsp;(2. Regel)</p>
+    </div>
+  </div>
+  <div class="warn"><b>Achtung, mit oder ohne Zurücklegen:</b> Ziehst du aus einer Urne <i>ohne</i> Zurücklegen, ändern sich die Wahrscheinlichkeiten auf der zweiten Stufe (weniger Kugeln!). Beim Glücksrad bleiben sie immer gleich.</div>
+  <div class="done-row"><button class="done-btn" data-sec="pfad">☐ Verstanden</button></div>
+</section>
+
+<!-- Vierfeldertafel -->
+<section class="card" id="vft">
+  <h3>2. Vierfeldertafel</h3>
+  <div class="grid2">
+    <div>
+      <p>Betrachtest du <b>zwei Ereignisse gleichzeitig</b> (z. B. A und Z), ordnest du alle vier Kombinationen in einer Tabelle an. Das geht mit absoluten Anzahlen, relativen Häufigkeiten oder Wahrscheinlichkeiten.</p>
+      <div class="rule"><b>Zeilensumme:</b> Ganz rechts steht die Summe der Zeile.<br><b>Spaltensumme:</b> Ganz unten steht die Summe der Spalte.<br>Rechts unten steht die Gesamtzahl (bzw. 100 %).</div>
+      <div class="tip"><b>Trick:</b> Fehlende Felder findest du fast immer durch Subtrahieren: <i>Summe − bekanntes Feld = gesuchtes Feld</i>.</div>
+      <p style="font-size:.92rem"><b>Z̄</b> („Z quer“) heißt: <b>nicht</b> Z (das Gegenereignis).</p>
+    </div>
+    <div class="ex">
+      <div class="label">Beispiel</div>
+      <p style="margin:4px 0 8px;font-size:.92rem">Z: „Schüler besucht die 10. Klasse.“<br>A: „Schüler ist mindestens 16 Jahre alt.“</p>
+      <table class="vft" id="vftTable">
+        <tr><th></th><th>Z</th><th>Z̄</th><th>gesamt</th></tr>
+        <tr><th>A</th><td data-k="AZ">35<small>7 %</small></td><td data-k="AnZ">180<small>36 %</small></td><td data-k="A">215<small>43 %</small></td></tr>
+        <tr><th>Ā</th><td data-k="nAZ">25<small>5 %</small></td><td data-k="nAnZ">260<small>52 %</small></td><td data-k="nA">285<small>57 %</small></td></tr>
+        <tr><th>gesamt</th><td data-k="Z">60<small>12 %</small></td><td data-k="nZ">440<small>88 %</small></td><td data-k="all">500<small>100 %</small></td></tr>
+      </table>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:6px">Klick ein Feld an, dann siehst du, was es bedeutet:</p>
+      <div class="tip" id="vftInfo" style="margin-top:0">35 Schüler sind in der 10. Klasse <b>und</b> mindestens 16. Das sind 35 / 500 = 7 %.</div>
+    </div>
+  </div>
+  <div class="done-row"><button class="done-btn" data-sec="vft">☐ Verstanden</button></div>
+</section>
+
+<!-- Bedingte Wahrscheinlichkeit -->
+<section class="card" id="bed">
+  <h3>3. Bedingte Wahrscheinlichkeit</h3>
+  <div class="grid2">
+    <div>
+      <p>P<sub>B</sub>(A) ist die Wahrscheinlichkeit für A, <b>wenn man schon weiß, dass B eingetreten ist</b>. Man schaut also nur noch auf die Fälle, in denen B gilt.</p>
+      <div class="rule math big" style="text-align:center">P<sub>B</sub>(A) = <span class="frac"><span>P(A ∩ B)</span><span>P(B)</span></span></div>
+      <p style="font-size:.95rem">A ∩ B („A geschnitten B“) heißt: A <b>und</b> B treten beide ein.</p>
+      <div class="tip"><b>Mit der Vierfeldertafel:</b> P<sub>Z</sub>(A) = <span class="frac"><span>35</span><span>60</span></span> ≈ 58,3 %. Von den 60 Zehntklässlern sind also 35 mindestens 16. Du teilst durch die <b>Spaltensumme</b> der Bedingung, nicht durch 500!</div>
+    </div>
+    <div class="ex">
+      <div class="label">Beispiel: Laplace-Würfel einmal werfen</div>
+      <p style="margin:6px 0">A: „Zahl ist gerade“ = {2, 4, 6}<br>B: „Zahl ist ≤ 3“ = {1, 2, 3}</p>
+      <svg viewBox="0 0 300 60" width="100%" aria-label="Würfelaugen">
+        <g font-size="18" font-weight="700" text-anchor="middle">
+          <rect x="8" y="10" width="38" height="38" rx="7" fill="#e8f2f8" stroke="#1683b8"/><text x="27" y="36">1</text>
+          <rect x="56" y="10" width="38" height="38" rx="7" fill="#d6ecd0" stroke="#4c9a2a" stroke-width="2.5"/><text x="75" y="36">2</text>
+          <rect x="104" y="10" width="38" height="38" rx="7" fill="#e8f2f8" stroke="#1683b8"/><text x="123" y="36">3</text>
+          <rect x="152" y="10" width="38" height="38" rx="7" fill="#f3f3f3" stroke="#bbb"/><text x="171" y="36" fill="#999">4</text>
+          <rect x="200" y="10" width="38" height="38" rx="7" fill="#f3f3f3" stroke="#bbb"/><text x="219" y="36" fill="#999">5</text>
+          <rect x="248" y="10" width="38" height="38" rx="7" fill="#f3f3f3" stroke="#bbb"/><text x="267" y="36" fill="#999">6</text>
+        </g>
+      </svg>
+      <p style="font-size:.85rem;color:var(--muted);margin:2px 0 8px">Blau = B ist eingetreten. Grün = davon auch A.</p>
+      <p class="math"><span class="c-blue">P(B) = <span class="frac"><span>3</span><span>6</span></span> = <span class="frac"><span>1</span><span>2</span></span></span></p>
+      <p class="math"><span class="c-green">P(A ∩ B) = <span class="frac"><span>1</span><span>6</span></span></span> &nbsp;(nur die 2)</p>
+      <p class="math">P<sub>B</sub>(A) = <span class="frac"><span>1/6</span><span>1/2</span></span> = <span class="frac"><span>1</span><span>3</span></span></p>
+      <p style="font-size:.92rem">Logisch: Von {1, 2, 3} ist nur eine Zahl gerade, also 1 von 3.</p>
+    </div>
+  </div>
+  <div class="done-row"><button class="done-btn" data-sec="bed">☐ Verstanden</button></div>
+</section>
+
+<!-- Erwartungswert -->
+<section class="card" id="ew">
+  <h3>4. Erwartungswert</h3>
+  <div class="grid2">
+    <div>
+      <p>Der <b>Erwartungswert E(X)</b> ist der Wert, den die Zufallsgröße X <b>im Mittel</b> annimmt, wenn man den Versuch sehr oft wiederholt.</p>
+      <div class="rule math" style="text-align:center">E(X) = x₁·P(X=x₁) + x₂·P(X=x₂) + …</div>
+      <p style="font-size:.95rem">Also: <b>jeden möglichen Wert mal seine Wahrscheinlichkeit</b>, dann alles addieren.</p>
+      <div class="tip"><b>Faires Spiel:</b> Ein Glücksspiel ist <b>fair</b>, wenn der erwartete <i>Gewinn</i> (Auszahlung minus Einsatz) genau 0 ist.</div>
+    </div>
+    <div class="ex">
+      <div class="label">Beispiel: Würfel mit den Seiten 1, 1, 2, 3</div>
+      <table class="vft" style="margin:8px 0">
+        <tr><th>Augenzahl x</th><td>1</td><td>2</td><td>3</td></tr>
+        <tr><th>P(X = x)</th><td>2/4</td><td>1/4</td><td>1/4</td></tr>
+      </table>
+      <p class="math">E(X) = 1·<span class="frac"><span>2</span><span>4</span></span> + 2·<span class="frac"><span>1</span><span>4</span></span> + 3·<span class="frac"><span>1</span><span>4</span></span> = <span class="frac"><span>7</span><span>4</span></span> = <b>1,75</b></p>
+      <p style="font-size:.92rem">Im Durchschnitt würfelt man also 1,75. Der Erwartungswert muss <b>kein</b> Wert sein, der wirklich vorkommt.</p>
+    </div>
+  </div>
+  <div class="done-row"><button class="done-btn" data-sec="ew">☐ Verstanden</button></div>
+</section>
+
+<!-- ============ TRIGONOMETRIE ============ -->
+<h2>Teil 2: Trigonometrie <span class="tag">≈ 15 min</span></h2>
+<p class="lead">Nur im <b>rechtwinkligen</b> Dreieck: Aus Seiten werden Winkel und umgekehrt.</p>
+
+<section class="card" id="trig">
+  <h3>5. Sinus, Kosinus, Tangens</h3>
+  <div class="grid2">
+    <div>
+      <p>Im rechtwinkligen Dreieck legen die beiden spitzen Winkel die Seitenverhältnisse eindeutig fest. Die Namen der Seiten hängen davon ab, <b>welchen Winkel du gerade anschaust</b>:</p>
+      <ul style="padding-left:20px;font-size:.96rem">
+        <li><b class="c-green">Hypotenuse:</b> längste Seite, liegt dem rechten Winkel gegenüber.</li>
+        <li><b class="c-orange">Gegenkathete:</b> liegt dem Winkel <b>gegenüber</b>.</li>
+        <li><b class="c-blue">Ankathete:</b> liegt <b>am</b> Winkel an (und ist nicht die Hypotenuse).</li>
+      </ul>
+      <div class="rule math">
+        sin = <span class="frac"><span>Gegenkathete</span><span>Hypotenuse</span></span><br>
+        cos = <span class="frac"><span>Ankathete</span><span>Hypotenuse</span></span><br>
+        tan = <span class="frac"><span>Gegenkathete</span><span>Ankathete</span></span>
+      </div>
+      <div class="tip"><b>Merksatz „GAGA HHAA“:</b><br>sin = <b>G</b>/<b>H</b>, cos = <b>A</b>/<b>H</b>, tan = <b>G</b>/<b>A</b><br>(Gegen-, An-, Gegen-, An- / Hypo, Hypo, An, An)</div>
+    </div>
+    <div class="ex">
+      <div class="label">Zum Ausprobieren: Winkel α verändern</div>
+      <svg id="tri" viewBox="0 0 420 270" width="100%" aria-label="Rechtwinkliges Dreieck"></svg>
+      <div class="slider-row"><span>α =</span><input type="range" id="alpha" min="10" max="80" value="35"><b id="alphaVal">35°</b></div>
+      <div class="vals">
+        <div>sin α<b id="vSin"></b><span style="font-size:.78rem" class="math">a / c</span></div>
+        <div>cos α<b id="vCos"></b><span style="font-size:.78rem" class="math">b / c</span></div>
+        <div>tan α<b id="vTan"></b><span style="font-size:.78rem" class="math">a / b</span></div>
+      </div>
+      <p style="font-size:.88rem;color:var(--muted)">Die Hypotenuse c ist hier immer 10. Beobachte: Wird α größer, wächst sin α, und cos α schrumpft.</p>
+    </div>
+  </div>
+  <div class="card" style="margin:16px 0 0;background:#fcfbf9">
+    <b>Im Dreieck aus deiner Zusammenfassung (rechter Winkel bei C):</b>
+    <div class="grid2" style="margin-top:8px;gap:8px">
+      <div class="math">sin α = <span class="frac"><span>a</span><span>c</span></span> &nbsp; cos α = <span class="frac"><span>b</span><span>c</span></span> &nbsp; tan α = <span class="frac"><span>a</span><span>b</span></span></div>
+      <div class="math">sin β = <span class="frac"><span>b</span><span>c</span></span> &nbsp; cos β = <span class="frac"><span>a</span><span>c</span></span> &nbsp; tan β = <span class="frac"><span>b</span><span>a</span></span></div>
+    </div>
+    <p style="font-size:.92rem;margin-bottom:0">Fällt dir was auf? Die Gegenkathete von α ist die Ankathete von β. Darum gilt <b>sin α = cos β</b>.</p>
+  </div>
+  <div class="done-row"><button class="done-btn" data-sec="trig">☐ Verstanden</button></div>
+</section>
+
+<section class="card" id="rechnen">
+  <h3>6. So rechnest du damit</h3>
+  <div class="grid2">
+    <div>
+      <p><b>Seite gesucht</b> (Winkel + eine Seite bekannt):</p>
+      <ol style="padding-left:20px;font-size:.95rem">
+        <li>Welche Seite habe ich, welche suche ich (G, A, H)?</li>
+        <li>Passende Formel wählen, in der genau diese beiden vorkommen.</li>
+        <li>Umstellen. Beispiel: sin α = G/H → <b>G = H · sin α</b></li>
+      </ol>
+      <p><b>Winkel gesucht</b> (zwei Seiten bekannt):</p>
+      <ol style="padding-left:20px;font-size:.95rem">
+        <li>Verhältnis bilden, z. B. cos α = A/H = 4/8 = 0,5</li>
+        <li>Umkehrfunktion am Taschenrechner: <b>α = cos⁻¹(0,5) = 60°</b></li>
+      </ol>
+      <div class="warn">Taschenrechner muss auf <b>DEG</b> (Grad) stehen, nicht auf RAD!</div>
+    </div>
+    <div class="ex">
+      <div class="label">Mini-Rechner: Seite berechnen</div>
+      <div class="calc" style="margin-top:8px">
+        <label>Winkel α (°)<input type="number" id="cA" value="30" min="1" max="89"></label>
+        <label>Bekannt
+          <select id="cKnown"><option value="H">Hypotenuse</option><option value="A">Ankathete</option><option value="G">Gegenkathete</option></select></label>
+        <label>Länge<input type="number" id="cLen" value="10" min="0" step="any"></label>
+      </div>
+      <div id="cOut" class="tip" style="margin-top:12px"></div>
+      <p style="font-size:.88rem;color:var(--muted)">Ändere die Werte und prüfe, ob du dasselbe Ergebnis im Kopf bzw. mit dem Taschenrechner bekommst.</p>
+    </div>
+  </div>
+  <div class="done-row"><button class="done-btn" data-sec="rechnen">☐ Verstanden</button></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<h2 id="quiz">Teil 3: Quiz <span class="tag">≈ 15 min</span></h2>
+<p class="lead">Nach jeder Antwort siehst du sofort die Erklärung. Rechne die Aufgaben auf einem Zettel mit, so lernst du am meisten.</p>
+<div class="quiz-filter" id="qFilter">
+  <button data-f="all" class="on">Alle (18)</button>
+  <button data-f="S">Nur Stochastik</button>
+  <button data-f="T">Nur Trigonometrie</button>
+</div>
+<section class="card" id="qBox"></section>
+
+</main>
+<footer>Erstellt aus deiner Zusammenfassung „Stochastik &amp; Trigonometrie“. Viel Erfolg! 🍀</footer>
+
+<script>
+/* ---------- Fortschritt ---------- */
+const done = new Set();
+const SECS = 6;
+function updProg(){
+  document.getElementById('progBar').style.width = (done.size/SECS*100)+'%';
+  document.getElementById('progLabel').textContent = done.size+' von '+SECS+' Abschnitten verstanden'+(done.size===SECS?'. Jetzt ab zum Quiz!':'');
+}
+document.querySelectorAll('.done-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const s=b.dataset.sec;
+    if(done.has(s)){done.delete(s);b.classList.remove('on');b.textContent='☐ Verstanden';}
+    else{done.add(s);b.classList.add('on');b.textContent='✓ Verstanden';}
+    updProg();
+  });
+});
+
+/* ---------- Vierfeldertafel ---------- */
+const vftText = {
+  AZ:'35 Schüler sind in der 10. Klasse <b>und</b> mindestens 16. Das sind 35 / 500 = 7 %.',
+  AnZ:'180 Schüler sind <b>nicht</b> in der 10. Klasse, aber mindestens 16 (36 %).',
+  nAZ:'25 Schüler sind in der 10. Klasse, aber <b>jünger</b> als 16 (5 %).',
+  nAnZ:'260 Schüler sind weder in der 10. Klasse noch mindestens 16 (52 %).',
+  A:'Insgesamt sind 215 Schüler mindestens 16: 35 + 180 = 215 (Zeilensumme).',
+  nA:'Insgesamt sind 285 Schüler jünger als 16: 25 + 260 = 285.',
+  Z:'60 Schüler sind in der 10. Klasse: 35 + 25 = 60 (Spaltensumme).',
+  nZ:'440 Schüler sind nicht in der 10. Klasse: 180 + 260 = 440.',
+  all:'500 Schüler insgesamt: 215 + 285 = 500 und auch 60 + 440 = 500.'
+};
+document.querySelectorAll('#vftTable td').forEach(td=>{
+  td.style.cursor='pointer';
+  td.addEventListener('click',()=>{
+    document.querySelectorAll('#vftTable td').forEach(x=>x.classList.remove('hl'));
+    td.classList.add('hl');
+    document.getElementById('vftInfo').innerHTML = vftText[td.dataset.k];
+  });
+});
+
+/* ---------- Interaktives Dreieck ---------- */
+const svg = document.getElementById('tri');
+function fmt(n,d=3){return n.toFixed(d).replace('.',',');}
+function drawTri(deg){
+  const a = deg*Math.PI/180, L=330, Ax=45, Ay=230, Bx=Ax+L, By=Ay;
+  const Cx = Ax + L*Math.cos(a)**2, Cy = Ay - L*Math.cos(a)*Math.sin(a);
+  const sa=Math.sin(a), ca=Math.cos(a);
+  // rechter-Winkel-Markierung bei C
+  const u1=[(Ax-Cx),(Ay-Cy)], u2=[(Bx-Cx),(By-Cy)];
+  const n1=Math.hypot(...u1), n2=Math.hypot(...u2), s=14;
+  const p1=[Cx+u1[0]/n1*s, Cy+u1[1]/n1*s], p2=[Cx+u2[0]/n2*s, Cy+u2[1]/n2*s], p3=[p1[0]+u2[0]/n2*s, p1[1]+u2[1]/n2*s];
+  const r=34;
+  const arcEnd=[Ax+r*Math.cos(-a), Ay+r*Math.sin(-a)];
+  const mb=[(Ax+Cx)/2,(Ay+Cy)/2], ma=[(Bx+Cx)/2,(By+Cy)/2];
+  svg.innerHTML = `
+    <line x1="${Ax}" y1="${Ay}" x2="${Bx}" y2="${By}" stroke="#4c9a2a" stroke-width="4"/>
+    <line x1="${Ax}" y1="${Ay}" x2="${Cx}" y2="${Cy}" stroke="#1683b8" stroke-width="4"/>
+    <line x1="${Bx}" y1="${By}" x2="${Cx}" y2="${Cy}" stroke="#d9591b" stroke-width="4"/>
+    <polyline points="${p1} ${p3} ${p2}" fill="none" stroke="#333" stroke-width="1.5"/>
+    <path d="M ${Ax+r} ${Ay} A ${r} ${r} 0 0 0 ${arcEnd[0]} ${arcEnd[1]}" fill="none" stroke="#1f2328" stroke-width="2"/>
+    <text x="${Ax+r+6}" y="${Ay-8}" font-size="15" font-weight="700">α</text>
+    <text x="${Ax-18}" y="${Ay+18}" font-size="15" font-weight="700">A</text>
+    <text x="${Bx+6}" y="${By+18}" font-size="15" font-weight="700">B</text>
+    <text x="${Cx-5}" y="${Cy-10}" font-size="15" font-weight="700">C</text>
+    <text x="${(Ax+Bx)/2}" y="${Ay+24}" text-anchor="middle" font-size="13" fill="#4c9a2a" font-weight="700">c = Hypotenuse = 10</text>
+    <text x="${mb[0]-12}" y="${mb[1]-8}" text-anchor="end" font-size="13" fill="#1683b8" font-weight="700">b = Ankathete = ${fmt(10*ca,2)}</text>
+    <text x="${ma[0]+10}" y="${ma[1]-8}" font-size="13" fill="#d9591b" font-weight="700">a = Gegenkathete = ${fmt(10*sa,2)}</text>`;
+  document.getElementById('alphaVal').textContent = deg+'°';
+  document.getElementById('vSin').textContent = fmt(sa);
+  document.getElementById('vCos').textContent = fmt(ca);
+  document.getElementById('vTan').textContent = fmt(Math.tan(a));
+}
+const slider=document.getElementById('alpha');
+slider.addEventListener('input',()=>drawTri(+slider.value));
+drawTri(35);
+
+/* ---------- Mini-Rechner ---------- */
+function calc(){
+  const deg=parseFloat(document.getElementById('cA').value), k=document.getElementById('cKnown').value, L=parseFloat(document.getElementById('cLen').value);
+  const out=document.getElementById('cOut');
+  if(!(deg>0&&deg<90)||!(L>0)){out.innerHTML='Bitte einen Winkel zwischen 0° und 90° und eine positive Länge eingeben.';return;}
+  const a=deg*Math.PI/180, s=Math.sin(a), c=Math.cos(a), t=Math.tan(a);
+  let H,A,G,how;
+  if(k==='H'){H=L;G=H*s;A=H*c;how=`G = H · sin α = ${fmt(L,2)} · sin ${deg}° <br>A = H · cos α = ${fmt(L,2)} · cos ${deg}°`;}
+  if(k==='A'){A=L;H=A/c;G=A*t;how=`H = A / cos α = ${fmt(L,2)} / cos ${deg}° <br>G = A · tan α = ${fmt(L,2)} · tan ${deg}°`;}
+  if(k==='G'){G=L;H=G/s;A=G/t;how=`H = G / sin α = ${fmt(L,2)} / sin ${deg}° <br>A = G / tan α = ${fmt(L,2)} / tan ${deg}°`;}
+  out.innerHTML = `<span class="math">${how}</span><br><b>Hypotenuse ≈ ${fmt(H,2)} · Ankathete ≈ ${fmt(A,2)} · Gegenkathete ≈ ${fmt(G,2)}</b>`;
+}
+['cA','cKnown','cLen'].forEach(id=>document.getElementById(id).addEventListener('input',calc));
+calc();
+
+/* ---------- Quiz ---------- */
+const Q = [
+ {t:'S',q:'Wann werden Wahrscheinlichkeiten im Baumdiagramm multipliziert?',
+  o:['Wenn mehrere Pfade zum selben Ereignis gehören','Entlang eines einzelnen Pfades','Immer, wenn es zwei Stufen gibt','Nie, man addiert immer'],a:1,
+  e:'1. Pfadregel: <b>Entlang</b> eines Pfades wird multipliziert. Gehören mehrere Pfade zum Ereignis, addiert man (2. Pfadregel).'},
+ {t:'S',q:'Ein Glücksrad zeigt mit Wahrscheinlichkeit ¼ „rot“. Es wird zweimal gedreht. Wie groß ist P(zweimal rot)?',
+  o:['1/2','1/8','1/16','2/4'],a:2,
+  e:'Ein Pfad (rot, rot), also multiplizieren: ¼ · ¼ = <b>1/16</b>.'},
+ {t:'S',q:'Glücksrad aus deiner Zusammenfassung: P(rot) = ⅓, P(gelb) = ⅔, zweimal drehen. Wie groß ist P(genau einmal rot)?',
+  o:['2/9','4/9','5/9','1/3'],a:1,
+  e:'Zwei Pfade: rg und gr. P(rg) = ⅓·⅔ = 2/9 und P(gr) = ⅔·⅓ = 2/9. Addieren: 2/9 + 2/9 = <b>4/9</b>. (Kontrolle: 1/9 + 4/9 + 4/9 = 1 ✓)'},
+ {t:'S',q:'In einer Urne liegen 3 rote und 2 blaue Kugeln. Du ziehst zweimal <b>ohne Zurücklegen</b>. Wie groß ist P(beide blau)?',
+  o:['4/25','1/10','2/5','1/5'],a:1,
+  e:'1. Zug: 2/5 blau. Danach sind nur noch 4 Kugeln da, davon 1 blau: 1/4. Also 2/5 · 1/4 = 2/20 = <b>1/10</b>. (4/25 wäre <i>mit</i> Zurücklegen.)'},
+ {t:'S',q:'Gleiche Urne (3 rot, 2 blau), jetzt <b>mit Zurücklegen</b>. Wie groß ist P(genau eine rote Kugel) bei zwei Zügen?',
+  o:['6/25','12/25','9/25','3/5'],a:1,
+  e:'Pfade rb und br: 3/5·2/5 = 6/25 und 2/5·3/5 = 6/25. Summe: <b>12/25</b>.'},
+ {t:'S',q:'In der Vierfeldertafel der Zusammenfassung: Wie viele Schüler sind in der 10. Klasse, aber <b>jünger als 16</b>?',
+  o:['35','25','60','285'],a:1,
+  e:'Gesucht ist das Feld Ā ∩ Z (Zeile Ā, Spalte Z): <b>25</b>. Kontrolle: 60 Zehntklässler − 35 ab 16 = 25.'},
+ {t:'S',q:'Eine Vierfeldertafel mit 200 Personen: 120 haben Eigenschaft A, 50 haben A <b>und</b> B. Wie viele haben A, aber nicht B?',
+  o:['50','70','80','150'],a:1,
+  e:'Zeilensumme von A ist 120. Davon gehören 50 zu B, also bleiben 120 − 50 = <b>70</b> für A ∩ B̄.'},
+ {t:'S',q:'Was bedeutet P<sub>B</sub>(A)?',
+  o:['Die Wahrscheinlichkeit, dass A und B eintreten','Die Wahrscheinlichkeit von B unter der Bedingung A','Die Wahrscheinlichkeit von A, wenn B bereits eingetreten ist','P(A) mal P(B)'],a:2,
+  e:'Das tiefgestellte B ist die <b>Bedingung</b>: Man weiß schon, dass B eingetreten ist, und fragt nach A. Formel: P<sub>B</sub>(A) = P(A ∩ B) / P(B).'},
+ {t:'S',q:'Aus der Vierfeldertafel: Ein Zehntklässler wird zufällig ausgewählt. Wie groß ist die Wahrscheinlichkeit, dass er mindestens 16 ist, also P<sub>Z</sub>(A)?',
+  o:['7 %','43 %','ca. 58 %','ca. 16 %'],a:2,
+  e:'P<sub>Z</sub>(A) = P(A ∩ Z) / P(Z) = 7 % / 12 % = 35/60 ≈ <b>58,3 %</b>. Man teilt durch die Anzahl der Zehntklässler (60), nicht durch alle 500.'},
+ {t:'S',q:'Ein normaler Würfel wird geworfen. A: „Zahl größer als 4“, B: „Zahl ist gerade“. Wie groß ist P<sub>B</sub>(A)?',
+  o:['1/3','1/6','1/2','2/3'],a:0,
+  e:'B = {2, 4, 6}. Davon ist nur die 6 größer als 4. Also 1 von 3: <b>1/3</b>. Mit Formel: (1/6) / (1/2) = 1/3.'},
+ {t:'S',q:'Was ist der Erwartungswert der Augenzahl bei einem normalen Würfel (1 bis 6)?',
+  o:['3','3,5','6','21'],a:1,
+  e:'E(X) = (1+2+3+4+5+6) · 1/6 = 21/6 = <b>3,5</b>. Dieser Wert kann gar nicht gewürfelt werden, das ist okay.'},
+ {t:'S',q:'Ein Spiel kostet 1 € Einsatz. Würfelst du eine 6, bekommst du 6 € ausgezahlt, sonst nichts. Ist das Spiel fair?',
+  o:['Ja, der erwartete Gewinn ist 0 €','Nein, man verliert im Mittel 1 €','Nein, man gewinnt im Mittel 5 €','Nein, weil man meistens verliert'],a:0,
+  e:'Erwartete Auszahlung: 6 € · 1/6 = 1 €. Minus Einsatz 1 € = <b>0 €</b>. Also fair, auch wenn man meistens verliert.'},
+ {t:'T',q:'Welche Seite ist die Hypotenuse?',
+  o:['Die Seite, die am Winkel α anliegt','Die Seite gegenüber dem rechten Winkel','Die kürzeste Seite','Die Seite gegenüber von α'],a:1,
+  e:'Die Hypotenuse liegt immer <b>gegenüber dem rechten Winkel</b> und ist die längste Seite.'},
+ {t:'T',q:'Im Dreieck der Zusammenfassung (rechter Winkel bei C) gilt für sin α:',
+  o:['b / c','a / b','a / c','c / a'],a:2,
+  e:'sin = Gegenkathete / Hypotenuse. Gegenüber von α liegt a, die Hypotenuse ist c. Also sin α = <b>a / c</b>.'},
+ {t:'T',q:'Im selben Dreieck: tan β = ?',
+  o:['a / b','b / a','b / c','a / c'],a:1,
+  e:'tan = Gegenkathete / Ankathete. Von β aus gesehen liegt b gegenüber und a an. Also tan β = <b>b / a</b>.'},
+ {t:'T',q:'Die Hypotenuse ist 10 cm lang, α = 30°. Wie lang ist die Gegenkathete von α? (sin 30° = 0,5)',
+  o:['5 cm','8,66 cm','20 cm','17,3 cm'],a:0,
+  e:'sin α = G / H → G = H · sin α = 10 · 0,5 = <b>5 cm</b>.'},
+ {t:'T',q:'Ankathete = 4 cm, Hypotenuse = 8 cm. Wie groß ist α?',
+  o:['30°','45°','60°','26,6°'],a:2,
+  e:'cos α = A / H = 4/8 = 0,5. Mit dem Taschenrechner: α = cos⁻¹(0,5) = <b>60°</b>.'},
+ {t:'T',q:'Eine 5 m lange Leiter lehnt an einer Wand und bildet mit dem Boden einen Winkel von 70°. Wie hoch reicht sie? (sin 70° ≈ 0,94)',
+  o:['ca. 1,71 m','ca. 4,70 m','ca. 13,7 m','ca. 5,32 m'],a:1,
+  e:'Die Leiter ist die Hypotenuse (5 m), die Höhe liegt dem 70°-Winkel gegenüber, ist also die Gegenkathete. h = 5 · sin 70° ≈ <b>4,70 m</b>. (1,71 m wäre der Abstand zur Wand, mit cos.)'}
+];
+
+let filter='all', list=[], idx=0, answers=[];
+const box=document.getElementById('qBox');
+function startQuiz(){
+  list = Q.map((q,i)=>({...q,id:i})).filter(q=>filter==='all'||q.t===filter);
+  idx=0; answers=new Array(list.length).fill(null);
+  renderQ();
+}
+function renderQ(){
+  if(idx>=list.length){return renderResult();}
+  const q=list[idx], ans=answers[idx];
+  const correctSoFar=answers.filter((a,i)=>a!==null&&a===list[i].a).length;
+  box.innerHTML = `
+    <div class="q-meta"><span>Frage ${idx+1} von ${list.length} · ${q.t==='S'?'Stochastik':'Trigonometrie'}</span><span>Richtig: ${correctSoFar}</span></div>
+    <div class="q-text">${q.q}</div>
+    <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>
+    <div class="expl" id="expl"></div>
+    <div class="q-nav">
+      <button class="btn" id="prev" ${idx===0?'disabled':''}>← Zurück</button>
+      <button class="btn primary" id="next" ${ans===null?'disabled':''}>${idx===list.length-1?'Auswertung':'Weiter →'}</button>
+    </div>`;
+  const opts=[...box.querySelectorAll('.opt')];
+  const show=(sel)=>{
+    opts.forEach((b,i)=>{b.disabled=true; if(i===q.a)b.classList.add('right'); else if(i===sel)b.classList.add('wrong');});
+    const ex=document.getElementById('expl');
+    ex.className='expl show '+(sel===q.a?'ok':'no');
+    ex.innerHTML=(sel===q.a?'<b>✓ Richtig!</b> ':'<b>✗ Leider nicht.</b> ')+q.e;
+    document.getElementById('next').disabled=false;
+  };
+  if(ans!==null) show(ans);
+  opts.forEach(b=>b.addEventListener('click',()=>{answers[idx]=+b.dataset.i; show(+b.dataset.i); box.querySelector('.q-meta span:last-child').textContent='Richtig: '+answers.filter((a,i)=>a!==null&&a===list[i].a).length;}));
+  document.getElementById('prev').onclick=()=>{idx--;renderQ();};
+  document.getElementById('next').onclick=()=>{idx++;renderQ();};
+}
+function renderResult(){
+  const right=answers.filter((a,i)=>a===list[i].a).length, n=list.length, pct=Math.round(right/n*100);
+  const wrong=list.map((q,i)=>({q,i})).filter(x=>answers[x.i]!==x.q.a);
+  let msg = pct>=90?'Stark! Du bist bereit.':pct>=70?'Gut! Schau dir die falschen Fragen noch einmal an.':pct>=50?'Solide Basis. Wiederhole die markierten Themen oben.':'Lies die Abschnitte oben noch einmal durch und versuch es erneut.';
+  box.innerHTML = `<div class="result">
+      <div class="score">${right} / ${n}</div>
+      <p style="font-size:1.1rem;margin:8px 0 4px">${pct} % richtig</p>
+      <p style="color:var(--muted)">${msg}</p></div>
+    ${wrong.length?`<h4 style="margin-bottom:6px">Diese Fragen nochmal anschauen:</h4><ol class="review">${wrong.map(x=>`<li><a href="#" data-j="${x.i}">${x.q.q.replace(/<[^>]+>/g,'')}</a></li>`).join('')}</ol>`:''}
+    <div class="q-nav" style="justify-content:center">
+      ${wrong.length?'<button class="btn" id="retryWrong">Nur falsche wiederholen</button>':''}
+      <button class="btn primary" id="restart">Quiz neu starten</button></div>`;
+  box.querySelectorAll('.review a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();idx=+a.dataset.j;renderQ();}));
+  document.getElementById('restart').onclick=startQuiz;
+  const rw=document.getElementById('retryWrong');
+  if(rw) rw.onclick=()=>{list=wrong.map(x=>x.q); idx=0; answers=new Array(list.length).fill(null); renderQ();};
+}
+document.querySelectorAll('#qFilter button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#qFilter button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); filter=b.dataset.f; startQuiz();
+}));
+startQuiz();
+</script>
+</body>
+</html>
